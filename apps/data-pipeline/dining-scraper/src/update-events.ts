@@ -2,6 +2,7 @@ import type { database } from "@packages/db";
 import { isNotNull, isNull } from "@packages/db/drizzle";
 import { diningEvent, diningRestaurant } from "@packages/db/schema";
 import { conflictUpdateSetAllCols } from "@packages/db/utils";
+import { fromUciWallClock } from "@packages/stdlib";
 import z from "zod";
 import { fetchEventImages } from "./fetch-event-images.ts";
 import { restaurantIds } from "./model.ts";
@@ -10,16 +11,10 @@ import { queryAdobeECommerce } from "./query.ts";
 function parseEventDate(dateStr: string | null, time: string | null): Date | null {
   if (!dateStr || !time) return null;
 
-  // convert out of UCI time
+  // the dates and times are in UCI time
   const [year, month, day] = dateStr.split("-").map(Number);
   const [hour, minute, second] = time.split(":").map(Number);
-
-  const naive = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-  const laStr = naive.toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour12: false });
-  const laDate = new Date(laStr);
-
-  const offset = naive.getTime() - laDate.getTime();
-  return new Date(naive.getTime() + offset);
+  return fromUciWallClock(year, month, day, hour, minute, second);
 }
 
 const getAEMEventsQuery = `
