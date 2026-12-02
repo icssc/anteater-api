@@ -21,7 +21,7 @@ const toUciZoned = (instant: Date) =>
  * Months are 1-12, hours are 0-23, and weekdays are 0 (Sunday) to 6 (Saturday).
  * @example getUciParts(new Date("2026-11-18T03:00:00Z")); // { year: 2026, month: 11, day: 17, ...}
  */
-export function getUciParts(instant = new Date()): UciParts {
+export function getUciParts(instant: Date): UciParts {
   const { year, month, day, hour, minute, second, dayOfWeek } = toUciZoned(instant);
   // Temporal numbers weekdays 1 (Monday) to 7 (Sunday)
   return { year, month, day, hour, minute, second, weekday: dayOfWeek % 7 };
@@ -32,7 +32,7 @@ export function getUciParts(instant = new Date()): UciParts {
  * Read it with `getUTC*` methods, or compare it against `timestamp without time zone` columns.
  * @example toUciNaive(new Date("2026-11-18T03:00:00Z")); // 2026-11-17T19:00:00.000Z
  */
-export function toUciNaive(instant = new Date()): Date {
+export function toUciNaive(instant: Date): Date {
   const { year, month, day, hour, minute, second } = getUciParts(instant);
   return new Date(Date.UTC(year, month - 1, day, hour, minute, second));
 }

@@ -256,7 +256,7 @@ async function scrapePlazaVerde(): Promise<{
   // Plaza Verde represents the study rooms using "staff members", each with their own availability. The set of staff IDs is the set of unique rooms:
   const allStaffIds = [...new Set(services.flatMap((service) => service.staffMemberIds))];
 
-  const now = toUciNaive();
+  const now = toUciNaive(new Date());
 
   // Get today's date formatted in LA timezone as a string (M/D/YYYY)
   const dateInLA = new Intl.DateTimeFormat("en-US", {

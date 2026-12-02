@@ -291,7 +291,7 @@ export async function doSpringshareScrape(db: ReturnType<typeof database>) {
     rooms.map((room) => ({ ...room, studyLocationId })),
   );
   const slotRows = roomRows.flatMap((room) => room.slots);
-  const now = toUciNaive();
+  const now = toUciNaive(new Date());
   await db.transaction(async (tx) => {
     await tx.execute(sql`SET TIME ZONE 'America/Los_Angeles';`);
     await tx

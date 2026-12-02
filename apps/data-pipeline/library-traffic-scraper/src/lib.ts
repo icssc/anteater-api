@@ -163,7 +163,7 @@ async function fetchLocation(id: string): Promise<RawRespOK["data"] | null> {
 type ScrapeStatus = "active" | "idle" | "skip";
 
 export function getScrapeStatus(library: "LL" | "SL" | "LGSC"): ScrapeStatus {
-  const { hour, weekday: day } = getUciParts();
+  const { hour, weekday: day } = getUciParts(new Date());
 
   // Langson Library (LL) and Science Library (SL) - same operating hours
   if (library === "LL" || library === "SL") {

@@ -33,7 +33,7 @@ export class WeekService {
 
   async getWeekData(input: WeekServiceInput): Promise<WeekData | null> {
     const { year, month, day } = input;
-    const today = getUciParts();
+    const today = getUciParts(new Date());
     const y = year ?? today.year;
     const m = month ?? today.month;
     const d = day ?? today.day;
