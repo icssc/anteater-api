@@ -38,15 +38,6 @@ export function toUciNaive(instant = new Date()): Date {
 }
 
 /**
- * Gets the date at UCI for the given instant as YYYY-MM-DD, optionally offset by some days.
- * @example uciDateString(new Date("2026-11-18T03:00:00Z")); // "2026-11-17"
- * @example uciDateString(new Date("2026-12-31T20:00:00Z"), 1); // "2027-01-01"
- */
-export function uciDateString(instant = new Date(), addDays = 0): string {
-  return toUciZoned(instant).toPlainDate().add({ days: addDays }).toString();
-}
-
-/**
  * Converts a date and time at UCI to the instant it represents, accounting for daylight saving.
  * Months are 1-12 and hours are 0-23.
  * @example fromUciWallClock(2026, 11, 17, 19, 0); // 2026-11-18T03:00:00.000Z
