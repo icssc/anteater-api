@@ -437,9 +437,19 @@ export class WebsocService {
   ): Promise<z.infer<typeof websocResponseSchema>> {
     // compute this upper bound as eagerly as possible; if a list of section codes is provided
     // (which it commonly is), use that immediately
+    // ranges count every code they cover
     // NB that related courses may expand the query so we can't do this in that case
-    let sectionsUpperBound =
-      input.sectionCodes && !input.includeRelatedCourses ? input.sectionCodes.length : undefined;
+    let sectionsUpperBound: number | undefined;
+    if (input.sectionCodes && !input.includeRelatedCourses) {
+      sectionsUpperBound = 0;
+      for (const code of input.sectionCodes) {
+        if (code._type === "ParsedRange") {
+          sectionsUpperBound += code.max - code.min + 1;
+        } else {
+          sectionsUpperBound += 1;
+        }
+      }
+    }
 
     let matchingSectionRows: { sectionId: string }[] = [];
 
@@ -456,7 +466,11 @@ export class WebsocService {
       sectionsUpperBound = matchingSectionRows.length;
     }
 
-    if (sectionsUpperBound === undefined) {
+    // also count for real if the estimate is 1000+, since requerying needs these section IDs (unless related courses already fetched them)
+    if (
+      sectionsUpperBound === undefined ||
+      (sectionsUpperBound >= 1000 && matchingSectionRows.length === 0)
+    ) {
       // our convenient estimates did not apply; get an upper bound (which will be true by equality)
       matchingSectionRows = await this.makeSelect({ sectionId: websocSection.id }, true)
         .where(buildQuery(input))
