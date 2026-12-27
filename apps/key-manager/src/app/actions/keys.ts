@@ -14,7 +14,7 @@ function getUserPrefix(userId: string) {
   return createHash("sha256").update(userId).digest("base64url");
 }
 
-export async function keyFromFormToStorage(
+async function keyFromFormToStorage(
   session: Session & { user: { id: string } },
   key: string | undefined,
   input: CreateKeyFormValues,
@@ -53,7 +53,7 @@ async function storeNewKey(userId: string, key: KeyInStorage) {
   return keyId;
 }
 
-export async function getKeysOwnedBy(id: string) {
+async function getKeysOwnedBy(id: string) {
   const prefix = getUserPrefix(id);
   const listResult = await getCloudflareContext().env.API_KEYS.list<KeyInStorage["metadata"]>({
     prefix,
@@ -63,7 +63,7 @@ export async function getKeysOwnedBy(id: string) {
   return listResult.keys.map((key) => key.name);
 }
 
-export async function getKeyById(keyId: string) {
+async function readOwnedKey(keyId: string) {
   const got = await getCloudflareContext().env.API_KEYS.getWithMetadata<
     KeyInStorage["value"],
     KeyInStorage["metadata"]
@@ -75,7 +75,7 @@ export async function getKeyById(keyId: string) {
   );
 }
 
-export async function getKeysOwned() {
+export async function getKeyById(keyId: string) {
   const session = await auth();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");
@@ -83,13 +83,30 @@ export async function getKeysOwned() {
 
   const keys = await getKeysOwnedBy(session.user.id);
 
+  if (!keys.includes(keyId)) {
+    throw new Error("API key does not exist on user");
+  }
+  return readOwnedKey(keyId);
+}
+
+export async function getKeysOwned() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized");
+  }
+
+  return await getKeysOwnedBy(session.user.id);
+}
+
+export async function getOwnedKeyData() {
+  const keys = await getKeysOwned();
+
   const keysDataEntries = await Promise.all(
     keys.map(async (key) => {
-      const data = await getKeyById(key);
+      const data = await readOwnedKey(key);
       return data ? [key, data] : null;
     }),
   );
-
   return Object.fromEntries(keysDataEntries.filter((entry) => entry !== null));
 }
 
@@ -139,8 +156,9 @@ export async function editKey(keyId: string, keyData: CreateKeyFormValues) {
     throw new Error("Unauthorized");
   }
 
-  if ((await getCloudflareContext().env.API_KEYS.get(keyId)) === null) {
-    throw new Error("key does not exist on user");
+  const keys = await getKeysOwnedBy(session.user.id);
+  if (!keys.includes(keyId)) {
+    throw new Error("API key does not exist on user");
   }
 
   // due to guard above, id is present

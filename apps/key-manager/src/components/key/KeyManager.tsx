@@ -4,7 +4,7 @@ import type { KeyData } from "@packages/key-types";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
-import { getKeysOwned } from "@/app/actions/keys";
+import { getOwnedKeyData } from "@/app/actions/keys";
 import KeyTableRow from "@/components/key/view/KeyTableRow";
 import HeadingText from "@/components/layout/HeadingText";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ function KeyManager() {
 
   useEffect(() => {
     startTransition(async () => {
-      const keys = await getKeysOwned();
+      const keys = await getOwnedKeyData();
       setApiKeys(keys);
       setLoading(false);
     });
