@@ -13,6 +13,7 @@ import { type CreateKeyFormValues, keyFormCodec, keyFormSchema } from "@/app/act
 import DeleteKey from "@/components/key/DeleteKey";
 import NameField from "@/components/key/form/NameField";
 import OriginsField from "@/components/key/form/OriginsField";
+import RateLimitBypassField from "@/components/key/form/RateLimitBypassField";
 import RateLimitOverrideField from "@/components/key/form/RateLimitOverrideField";
 import ResourcesField from "@/components/key/form/ResourcesField";
 import TypeField from "@/components/key/form/TypeField";
@@ -124,7 +125,8 @@ function EditKey() {
               {session?.user?.isAdmin && (
                 <Alert variant={"destructive"} className={"space-y-6 text-foreground"}>
                   <ResourcesField form={form} />
-                  <RateLimitOverrideField form={form} />
+                  <RateLimitBypassField form={form} />
+                  {!form.watch("rateLimitBypass") && <RateLimitOverrideField form={form} />}
                 </Alert>
               )}
 
