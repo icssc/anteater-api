@@ -35,6 +35,7 @@ export async function keyFromFormToStorage(
     // non-admin users may not modify these fields
     newDataAsStorage.value.rateLimitOverride = keyInPlace?.rateLimitOverride;
     newDataAsStorage.value.resources = keyInPlace?.resources;
+    newDataAsStorage.value.rateLimitBypass = keyInPlace?.rateLimitBypass;
   }
 
   return newDataAsStorage;
@@ -45,7 +46,6 @@ async function storeNewKey(userId: string, key: KeyInStorage) {
   const uniqueId = createId();
   const type = key.value._type === "publishable" ? "pk" : "sk";
   const keyId = `${prefix}.${type}.${uniqueId}`;
-
   await getCloudflareContext().env.API_KEYS.put(keyId, JSON.stringify(key.value), {
     metadata: key.metadata,
   });
